@@ -1,0 +1,47 @@
+menu "CSI Transmisor Config"
+
+    config TX_WIFI_SSID
+        string "SSID del SoftAP"
+        default "CSI_TX"
+
+    config TX_WIFI_PASSWORD
+        string "Password del SoftAP (8+ caracteres, vacío = red abierta)"
+        default "csi12345"
+
+    choice TX_BAND
+        prompt "Banda"
+        default TX_BAND_5G
+
+        config TX_BAND_5G
+            bool "5 GHz (11a/n, 20 MHz)"
+        config TX_BAND_2G
+            bool "2.4 GHz (11b/g/n, 20 MHz)"
+    endchoice
+
+    config TX_CHANNEL
+        int "Canal"
+        default 149 if TX_BAND_5G
+        default 6 if TX_BAND_2G
+        help
+            5 GHz: 36, 40, 44, 48, 149, 153, 157, 161, 165 (evitar 52-144, son DFS).
+            2.4 GHz: 1-13.
+
+    config TX_COUNTRY
+        string "Código de país"
+        default "US"
+        help
+            Define los canales permitidos. Con el default de ESP-IDF ("01") el
+            canal 149 se rechaza en modo AP. "PE" no está soportado; "US" permite
+            36-48 y 149-165 sin DFS.
+
+    config TX_MAX_STA
+        int "Máximo de estaciones conectadas"
+        range 1 10
+        default 1
+
+    config TX_STATUS_PERIOD_S
+        int "Periodo del log de estado (s)"
+        range 1 60
+        default 5
+
+endmenu
